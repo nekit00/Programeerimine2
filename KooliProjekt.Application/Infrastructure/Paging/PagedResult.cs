@@ -10,5 +10,19 @@ namespace KooliProjekt.Application.Infrastructure.Paging
         {
             Results = new List<T>();
         }
+
+        // Tühi tulemus juhuks, kui päring ei saa kuidagi tulemusi tagastada
+        // (nt. vastuolulised filtrid) - andmebaasi poole ei pöörduta
+        public static PagedResult<T> Empty(int pageSize)
+        {
+            return new PagedResult<T>
+            {
+                Results = new List<T>(),
+                CurrentPage = 0,
+                PageSize = pageSize,
+                PageCount = 0,
+                RowCount = 0
+            };
+        }
     }
 }

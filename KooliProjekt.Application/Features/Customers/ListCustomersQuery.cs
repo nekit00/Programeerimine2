@@ -10,7 +10,19 @@ namespace KooliProjekt.Application.Features.Customers
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10;
 
-        // Valikuline: otsing nime või e-posti järgi
+        // Otsing nime VÕI e-posti järgi (üks väli mõlema jaoks)
         public string Search { get; set; }
+
+        // Täpsemad tekstifiltrid
+        public string Name { get; set; }
+        public string Email { get; set; }
+
+        // Vahemik: klientide tellimuste arv
+        public int? MinOrderCount { get; set; }
+        public int? MaxOrderCount { get; set; }
+
+        // Erijuhtum: true = ainult kliendid, kellel on tellimusi,
+        // false = ainult kliendid, kellel tellimusi pole
+        public bool? HasOrders { get; set; }
     }
 }

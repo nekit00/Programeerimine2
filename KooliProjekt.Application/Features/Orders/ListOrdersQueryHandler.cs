@@ -21,6 +21,38 @@ namespace KooliProjekt.Application.Features.Orders
         public async Task<OperationResult<PagedResult<OrderDto>>> Handle(ListOrdersQuery request, CancellationToken cancellationToken)
         {
             var result = new OperationResult<PagedResult<OrderDto>>();
+            result.Value = PagedResult<OrderDto>.Empty(request.PageSize);
+
+            // Tingimused, mille korral tulemusi ei saa kunagi olla -> ei pöördu andmebaasi poole
+            if (request.CustomerId <= 0)
+            {
+                return result;
+            }
+
+            if (request.MaxTotal < 0)
+            {
+                return result;
+            }
+
+            if (request.MinTotal > request.MaxTotal)
+            {
+                return result;
+            }
+
+            if (request.HasLines == false && request.MinTotal > 0)
+            {
+                // Tühja tellimuse kogusumma on 0, aga nõutakse summat > 0
+                return result;
+            }
+
+            // OrderDateTo on kaasa arvatud kogu päev, seega ülempiir on järgmise päeva algus
+            var orderDateToExclusive = request.OrderDateTo?.Date.AddDays(1);
+
+            if (request.OrderDateFrom.HasValue && orderDateToExclusive.HasValue
+                && request.OrderDateFrom.Value >= orderDateToExclusive.Value)
+            {
+                return result;
+            }
 
             var query = _dbContext.Orders.AsQueryable();
 
@@ -31,7 +63,54 @@ namespace KooliProjekt.Application.Features.Orders
 
             if (!string.IsNullOrWhiteSpace(request.Status))
             {
-                query = query.Where(o => o.Status == request.Status);
+                var status = request.Status.Trim();
+                query = query.Where(o => o.Status == status);
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.CustomerName))
+            {
+                var customerName = request.CustomerName.Trim();
+                query = query.Where(o => o.Customer.Name.Contains(customerName));
+            }
+
+            if (request.OrderDateFrom.HasValue)
+            {
+                var from = request.OrderDateFrom.Value;
+                query = query.Where(o => o.OrderDate >= from);
+            }
+
+            if (orderDateToExclusive.HasValue)
+            {
+                var to = orderDateToExclusive.Value;
+                query = query.Where(o => o.OrderDate < to);
+            }
+
+            if (request.MinTotal.HasValue)
+            {
+                var minTotal = request.MinTotal.Value;
+                query = query.Where(o => _dbContext.OrderLines
+                    .Where(l => l.OrderId == o.Id)
+                    .Sum(l => l.Quantity * l.UnitPrice) >= minTotal);
+            }
+
+            if (request.MaxTotal.HasValue)
+            {
+                var maxTotal = request.MaxTotal.Value;
+                query = query.Where(o => _dbContext.OrderLines
+                    .Where(l => l.OrderId == o.Id)
+                    .Sum(l => l.Quantity * l.UnitPrice) <= maxTotal);
+            }
+
+            if (request.HasLines.HasValue)
+            {
+                if (request.HasLines.Value)
+                {
+                    query = query.Where(o => _dbContext.OrderLines.Any(l => l.OrderId == o.Id));
+                }
+                else
+                {
+                    query = query.Where(o => !_dbContext.OrderLines.Any(l => l.OrderId == o.Id));
+                }
             }
 
             // Uuemad tellimused eespool

@@ -10,7 +10,14 @@ namespace KooliProjekt.Application.Features.Classes
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10;
 
-        // Valikuline: otsing nime järgi
+        // Otsing nime järgi
         public string Name { get; set; }
+
+        // Vahemik: mitu toodet kategoorias on
+        public int? MinProductCount { get; set; }
+        public int? MaxProductCount { get; set; }
+
+        // Erijuhtum: true = kategooriad, kus on tooteid; false = tühjad kategooriad
+        public bool? HasProducts { get; set; }
     }
 }

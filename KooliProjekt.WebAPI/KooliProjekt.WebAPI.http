@@ -44,6 +44,135 @@ Accept: application/json
 GET {{KooliProjekt.WebAPI_HostAddress}}/api/OrderLines/Get?id=1
 Accept: application/json
 
+### ---------- Filtrid (Postman / Visual Studio .http jaoks) ----------
+### Classes: nimi sisaldab
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Classes/List?name=arvutid
+Accept: application/json
+
+###
+# Classes: vahemik - kategooriad, kus on 1..2 toodet
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Classes/List?minProductCount=1&maxProductCount=2
+Accept: application/json
+
+###
+# Classes: erijuhtum - tühjad kategooriad (tooteid pole)
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Classes/List?hasProducts=false
+Accept: application/json
+
+###
+# Classes: erijuhtum - kategooriad, kus on tooteid
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Classes/List?hasProducts=true
+Accept: application/json
+
+###
+# Classes: vastuolu (min > max) -> tühi PagedResult, andmebaasi ei kasutata
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Classes/List?minProductCount=5&maxProductCount=1
+Accept: application/json
+
+###
+# Products: hinnavahemik
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Products/List?minPrice=100&maxPrice=400
+Accept: application/json
+
+###
+# Products: kirjelduse otsing + kategooria (fikseeritud väärtus)
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Products/List?description=Bluetooth&classId=6
+Accept: application/json
+
+###
+# Products: erijuhtum - tootel on pilt
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Products/List?hasPhoto=true
+Accept: application/json
+
+###
+# Products: erijuhtum - tootel pilti pole (seed andmetes 0 tulemust)
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Products/List?hasPhoto=false
+Accept: application/json
+
+###
+# Products: vastuolu (minPrice > maxPrice) -> tühi PagedResult
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Products/List?minPrice=500&maxPrice=100
+Accept: application/json
+
+###
+# Products: classId <= 0 -> tühi PagedResult
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Products/List?classId=0
+Accept: application/json
+
+###
+# Customers: tekstifiltrid
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Customers/List?name=Mart
+Accept: application/json
+
+###
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Customers/List?email=tamm
+Accept: application/json
+
+###
+# Customers: vahemik - kliendid, kellel on vähemalt 2 tellimust
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Customers/List?minOrderCount=2
+Accept: application/json
+
+###
+# Customers: erijuhtum - kliendid ilma tellimusteta
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Customers/List?hasOrders=false
+Accept: application/json
+
+###
+# Customers: vastuolu (hasOrders=false + minOrderCount=1) -> tühi PagedResult
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Customers/List?hasOrders=false&minOrderCount=1
+Accept: application/json
+
+###
+# Orders: kuupäeva vahemik (OrderDateTo hõlmab kogu päeva)
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Orders/List?orderDateFrom=2026-03-01&orderDateTo=2026-04-30
+Accept: application/json
+
+###
+# Orders: kogusumma vahemik
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Orders/List?minTotal=500&maxTotal=1500
+Accept: application/json
+
+###
+# Orders: staatus + kliendi nimi
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Orders/List?status=Makstud&customerName=Mart
+Accept: application/json
+
+###
+# Orders: erijuhtum - tühjad tellimused (ridu pole)
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Orders/List?hasLines=false
+Accept: application/json
+
+###
+# Orders: vastuolu (orderDateFrom > orderDateTo) -> tühi PagedResult
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Orders/List?orderDateFrom=2026-06-01&orderDateTo=2026-05-01
+Accept: application/json
+
+###
+# Orders: vastuolu (tühi tellimus, aga minTotal > 0) -> tühi PagedResult
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/Orders/List?hasLines=false&minTotal=1
+Accept: application/json
+
+###
+# OrderLines: toote järgi + koguse vahemik
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/OrderLines/List?productId=1&minQuantity=2&maxQuantity=3
+Accept: application/json
+
+###
+# OrderLines: toote nimi + ühiku hinna vahemik
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/OrderLines/List?productName=Samsung&minUnitPrice=50&maxUnitPrice=900
+Accept: application/json
+
+###
+# OrderLines: rea summa vahemik
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/OrderLines/List?minLineTotal=300&maxLineTotal=1000
+Accept: application/json
+
+###
+# OrderLines: vastuolu (minQuantity > maxQuantity) -> tühi PagedResult
+GET {{KooliProjekt.WebAPI_HostAddress}}/api/OrderLines/List?minQuantity=5&maxQuantity=2
+Accept: application/json
+
 ### ---------- Vigade kontroll ----------
 # Olematu id -> 404
 GET {{KooliProjekt.WebAPI_HostAddress}}/api/Products/Get?id=99999
